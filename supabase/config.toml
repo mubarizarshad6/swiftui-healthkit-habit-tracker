@@ -1,0 +1,24 @@
+# Local development and CI. `supabase db start` runs Postgres; `supabase test db` runs tests/.
+project_id = "tend"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "tend://"
+
+# Enable in your hosted project: Authentication > Providers > Apple, with the app's bundle ID
+# (com.mubarizarshad.tend) as an authorized client ID for native Sign in with Apple.
+[auth.external.apple]
+enabled = false
+client_id = "com.mubarizarshad.tend"
+secret = ""
