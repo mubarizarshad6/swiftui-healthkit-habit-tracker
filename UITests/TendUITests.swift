@@ -90,6 +90,28 @@ final class TendUITests: XCTestCase {
         screenshot("09-today-dark")
     }
 
+    /// A slow, human-paced walk through the app, recorded by CI for the README demo.
+    /// Skipped unless RECORD_DEMO is set, so the normal test run stays fast.
+    func testRecordDemo() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["RECORD_DEMO"] != nil, "Only runs when recording the demo")
+        let app = launch()
+        sleep(2)
+        app.buttons["check-Read 20 minutes"].tap()
+        sleep(2)
+        app.buttons["check-No phone after 10 pm"].tap()
+        sleep(2)
+        app.buttons["row-Walk 8,000 steps"].tap()
+        sleep(3)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        sleep(1)
+        app.tabBars.buttons["Insights"].tap()
+        sleep(3)
+        app.swipeUp()
+        sleep(2)
+        app.tabBars.buttons["Today"].tap()
+        sleep(2)
+    }
+
     private func screenshot(_ name: String) {
         let png = XCUIScreen.main.screenshot().pngRepresentation
         let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
