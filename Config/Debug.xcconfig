@@ -1,0 +1,4 @@
+#include "Shared.xcconfig"
+// Debug builds start in demo mode (sample data, simulated App Store). Launch with -live to use
+// Apple Health and StoreKit for real.
+TEND_DEMO_MODE = YES

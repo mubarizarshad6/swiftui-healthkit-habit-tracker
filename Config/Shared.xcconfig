@@ -1,0 +1,6 @@
+// Build settings shared by every configuration.
+// Backend keys go in Config/Secrets.xcconfig (git-ignored). Copy Secrets.example.xcconfig to start.
+// Without it, the app runs fully on-device with no account features.
+SUPABASE_URL =
+SUPABASE_PUBLISHABLE_KEY =
+#include? "Secrets.xcconfig"

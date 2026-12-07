@@ -1,0 +1,2 @@
+#include "Shared.xcconfig"
+TEND_DEMO_MODE = NO

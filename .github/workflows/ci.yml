@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: Swift packages, app, StoreKit and UI tests
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select the newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|release_candidate|_rc' | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Boot an iPhone simulator with a clean status bar
+        run: |
+          UDID=$(python3 scripts/pick-simulator.py)
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+
+      - name: Package tests (Domain, Persistence, HealthData, Sync, Reminders, Features)
+        working-directory: Packages/TendKit
+        run: |
+          set -o pipefail
+          xcodebuild test -scheme TendKit-Package -destination "id=$SIM_UDID" -skipMacroValidation | xcbeautify
+
+      - name: Generate the Xcode project
+        run: xcodegen generate
+
+      - name: App, StoreKit, widget and UI tests (saves screenshots)
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/screenshots"
+          TEST_RUNNER_SCREENSHOT_DIR="$RUNNER_TEMP/screenshots" xcodebuild test \
+            -project Tend.xcodeproj -scheme Tend -destination "id=$SIM_UDID" \
+            -resultBundlePath "$RUNNER_TEMP/Tend.xcresult" -skipMacroValidation | xcbeautify
+
+      - name: Collect screenshots
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/screenshots"
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Tend.xcresult" --output-path "$RUNNER_TEMP/attachments" || true
+          ls -la "$RUNNER_TEMP/screenshots" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: |
+            ${{ runner.temp }}/screenshots
+            ${{ runner.temp }}/attachments
+          if-no-files-found: ignore
+
+  database:
+    name: Postgres schema and Row Level Security (pgTAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase db start
+      - run: supabase test db
