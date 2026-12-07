@@ -32,6 +32,8 @@ public final class HabitDetailModel {
     public private(set) var weeks: [WeekCount] = []
     /// True once a habit that was showing has been deleted (here or on another device).
     public private(set) var wasDeleted = false
+    /// False until the first load finishes, so the screen never flashes "not found" while loading.
+    public private(set) var isLoaded = false
     /// First day of the calendar grid: six weeks ending with the current week.
     public var gridStart: LocalDay
     public static let gridWeeks = 6
@@ -46,6 +48,7 @@ public final class HabitDetailModel {
         guard let habit = try? await app.repository.habit(id: habitID) else {
             if self.habit != nil { wasDeleted = true }
             self.habit = nil
+            isLoaded = true
             return
         }
         let today = app.today
@@ -66,6 +69,7 @@ public final class HabitDetailModel {
             let count = done.filter { $0 >= start && $0 <= start.adding(days: 6) }.count
             return WeekCount(weekStart: start, done: count)
         }
+        isLoaded = true
     }
 
     public var gridEnd: LocalDay { gridStart.adding(days: 7 * Self.gridWeeks - 1) }
@@ -109,7 +113,7 @@ public struct HabitDetailView: View {
                     chartCard(habit)
                 }
                 .padding(20)
-            } else {
+            } else if model.isLoaded {
                 ContentUnavailableView("Habit not found", systemImage: "questionmark.circle", description: Text("It may have been deleted on another device."))
                     .padding(.top, 80)
             }

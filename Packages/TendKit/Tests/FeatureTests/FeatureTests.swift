@@ -141,6 +141,22 @@ struct FeatureTests {
         #expect((insights.overall ?? 0) > 0.5)
     }
 
+    @Test func habitDetailLoadsBeforeDecidingItIsMissing() async throws {
+        let app = try await makeApp()
+        let walk = try #require(app.habits.first { $0.name == "Walk 8,000 steps" })
+        let detail = HabitDetailModel(app: app, habitID: walk.id)
+        #expect(!detail.isLoaded)
+        await detail.load()
+        #expect(detail.isLoaded)
+        #expect(detail.habit?.id == walk.id)
+        #expect(detail.recentValues.count == 14)
+        #expect(!detail.canGoForward)
+
+        let missing = HabitDetailModel(app: app, habitID: UUID())
+        await missing.load()
+        #expect(missing.isLoaded && missing.habit == nil && !missing.wasDeleted)
+    }
+
     @Test func healthTotalsBecomeCheckIns() async throws {
         let app = try await makeApp()
         let walk = try #require(app.habits.first { $0.name == "Walk 8,000 steps" })
