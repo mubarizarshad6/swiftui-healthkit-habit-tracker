@@ -1,5 +1,6 @@
 """Builds the README images from the simulator screenshots that CI publishes.
 
+    # Run the CI workflow by hand first; it publishes a `screenshots` branch.
     git fetch origin screenshots && git --work-tree=docs/screenshots checkout origin/screenshots -- '*.png'
     python3 scripts/readme_media.py      # needs Pillow and the Inter font
 

@@ -81,7 +81,7 @@ It runs in **demo mode with zero setup**: open the project, press Run, and the s
 
 | Check | What runs |
 | --- | --- |
-| Swift package tests | **66 Swift Testing tests**: calendar days across time zones and daylight saving, streak rules, insights, plan limits, the SwiftData repository (idempotent writes, tombstones, last-writer-wins, in-flight edits), sleep merging, sync between two simulated devices (conflicts, deletions, failed uploads, paging), reminders, and the screens' logic against a real in-memory store |
+| Swift package tests | **67 Swift Testing tests**: calendar days across time zones and daylight saving, streak rules, insights, plan limits, the SwiftData repository (idempotent writes, tombstones, last-writer-wins, in-flight edits), sleep merging, sync between two simulated devices (conflicts, deletions, failed uploads, paging), reminders, and the screens' logic against a real in-memory store |
 | App tests | **6 StoreKit tests** on the real client with a local App Store (purchase, refund, expiry, Ask to Buy, trial eligibility) and a **widget render** test |
 | UI tests | **4 XCUITest flows**: check off a habit, habit detail, Insights and the paywall, the free-plan limit then adding a habit with Pro, dark mode. They also take the screenshots in this README |
 | Database | **18 pgTAP tests**: users can't read, add to or overwrite each other's rows, older writes are ignored, owners can't be changed, signed-out callers get nothing, account deletion removes everything |

@@ -74,10 +74,10 @@ jobs:
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Tend.xcresult" --output-path "$RUNNER_TEMP/attachments" || true
           ls -la "$RUNNER_TEMP/screenshots" || true
 
-      # The README screenshots come from this run. Publishing them to a side branch makes them
-      # reviewable with plain git; they are copied into docs/ by hand after checking.
+      # To refresh the README screenshots, run this workflow by hand ("Run workflow"). The images
+      # and the demo video go to a `screenshots` branch; check them, then copy them into docs/.
       - name: Publish screenshots to the screenshots branch
-        if: always() && github.ref == 'refs/heads/main'
+        if: always() && github.event_name == 'workflow_dispatch'
         run: |
           ls "$RUNNER_TEMP"/screenshots/*.png >/dev/null 2>&1 || exit 0
           rm -rf "$RUNNER_TEMP/publish" && mkdir "$RUNNER_TEMP/publish"
