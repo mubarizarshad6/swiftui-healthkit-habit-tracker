@@ -13,7 +13,7 @@ import TodayFeature
 @MainActor
 @Suite("Screens")
 struct FeatureTests {
-    static let now = ISO8601DateFormatter().date(from: "2026-12-07T15:41:00Z")!
+    nonisolated static let now = ISO8601DateFormatter().date(from: "2026-12-07T15:41:00Z")!
     let today = LocalDay(year: 2026, month: 12, day: 7)
 
     func makeApp(seeded: Bool = true) async throws -> AppModel {
