@@ -68,6 +68,9 @@ targets:
     dependencies:
       - package: TendKit
         product: AppFeature
+      # Also linked into the app so the hosted unit tests can render the widget's layout.
+      - package: TendKit
+        product: WidgetSupport
       - target: TendWidget
 
   TendWidget:
