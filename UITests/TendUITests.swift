@@ -70,7 +70,9 @@ final class TendUITests: XCTestCase {
         let name = app.textFields["habit-name"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
         name.tap()
-        name.typeText("Stretch for 10 minutes")
+        // The first keyboard on a fresh simulator shows a swipe-typing tip; dismiss it.
+        if app.buttons["Continue"].waitForExistence(timeout: 2) { app.buttons["Continue"].tap() }
+        name.typeText("Stretch for 10 minutes\n")
         app.buttons["Some days"].tap()
         sleep(1)
         screenshot("07-editor")

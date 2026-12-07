@@ -88,6 +88,22 @@ public enum HealthMetric: String, CaseIterable, Codable, Sendable {
         }
     }
 
+    /// The number alone, e.g. "8,214" or "7.5".
+    public func formatNumber(_ value: Double) -> String {
+        switch self {
+        case .sleepHours:
+            let rounded = (value * 10).rounded() / 10
+            return rounded == rounded.rounded() ? "\(Int(rounded))" : String(format: "%.1f", rounded)
+        default:
+            return Int(value.rounded()).formatted(.number)
+        }
+    }
+
+    /// Progress toward a goal, e.g. "5,009 / 8,000 steps".
+    public func formatProgress(_ value: Double, of target: Double) -> String {
+        "\(formatNumber(value)) / \(format(target))"
+    }
+
     /// Formats a daily value for display, e.g. "8,214 steps" or "7.5 h".
     public func format(_ value: Double) -> String {
         switch self {

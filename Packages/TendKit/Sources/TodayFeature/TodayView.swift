@@ -202,7 +202,7 @@ struct WeekStrip: View {
                                 .rotationEffect(.degrees(-90))
                             Text("\(score.day.day)")
                                 .font(.system(size: 13, weight: score.day == selected ? .bold : .medium, design: .rounded))
-                                .foregroundStyle(score.day == selected ? Palette.onAccent : Palette.ink)
+                                .foregroundStyle(score.day == selected ? Palette.background : Palette.ink)
                                 .frame(width: 26, height: 26)
                                 .background(score.day == selected ? Palette.ink : Color.clear, in: Circle())
                         }

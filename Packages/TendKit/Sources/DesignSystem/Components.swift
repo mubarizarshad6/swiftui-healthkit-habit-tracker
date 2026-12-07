@@ -176,33 +176,25 @@ public struct StatTile: View {
     }
 }
 
-/// A month of days as a grid of rounded cells, colored when the habit was done.
-public struct MonthGrid: View {
-    var month: LocalDay
+/// Recent weeks as a grid of rounded cells, colored on days the habit was done.
+/// Rolling weeks rather than a calendar month, so early in a month the grid is not mostly empty.
+public struct CalendarGrid: View {
+    var start: LocalDay
+    var weeks: Int
     var completed: Set<LocalDay>
     var isDue: (LocalDay) -> Bool
     var today: LocalDay
     var color: HabitColor
     var weekStart: Weekday
 
-    public init(month: LocalDay, completed: Set<LocalDay>, isDue: @escaping (LocalDay) -> Bool, today: LocalDay, color: HabitColor, weekStart: Weekday = .monday) {
-        self.month = LocalDay(year: month.year, month: month.month, day: 1)
+    public init(start: LocalDay, weeks: Int = 6, completed: Set<LocalDay>, isDue: @escaping (LocalDay) -> Bool, today: LocalDay, color: HabitColor, weekStart: Weekday = .monday) {
+        self.start = start.startOfWeek(weekStart: weekStart)
+        self.weeks = weeks
         self.completed = completed
         self.isDue = isDue
         self.today = today
         self.color = color
         self.weekStart = weekStart
-    }
-
-    private var days: [LocalDay?] {
-        let first = month
-        var day = first
-        var result: [LocalDay?] = Array(repeating: nil, count: (first.weekday.rawValue - weekStart.rawValue + 7) % 7)
-        while day.month == first.month {
-            result.append(day)
-            day = day.adding(days: 1)
-        }
-        return result
     }
 
     public var body: some View {
@@ -213,12 +205,8 @@ public struct MonthGrid: View {
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(Palette.tertiaryInk)
             }
-            ForEach(Array(days.enumerated()), id: \.offset) { _, day in
-                if let day {
-                    cell(day)
-                } else {
-                    Color.clear.frame(height: 30)
-                }
+            ForEach(start.through(start.adding(days: weeks * 7 - 1)), id: \.self) { day in
+                cell(day)
             }
         }
     }
@@ -230,9 +218,10 @@ public struct MonthGrid: View {
         RoundedRectangle(cornerRadius: 8, style: .continuous)
             .fill(done ? color.color : (isDue(day) && !future ? Palette.raised : Color.clear))
             .overlay {
-                Text("\(day.day)")
-                    .font(.caption2.weight(day == today ? .bold : .medium))
+                Text(day.day == 1 ? day.startDate(in: Calendar(identifier: .gregorian)).formatted(.dateTime.month(.abbreviated)) : "\(day.day)")
+                    .font(.caption2.weight(day == today || day.day == 1 ? .bold : .medium))
                     .foregroundStyle(done ? Color.white : (future ? Palette.tertiaryInk : Palette.secondaryInk))
+                    .minimumScaleFactor(0.7)
             }
             .overlay {
                 if day == today {

@@ -120,7 +120,7 @@ public final class TodayModel {
     private func detail(for habit: Habit, value: Double, day: LocalDay, completed: Set<LocalDay>) -> String {
         switch habit.kind {
         case .health(let metric, let target):
-            return "\(metric.format(value)) of \(metric.format(target))"
+            return metric.formatProgress(value, of: target)
         case .manual:
             if case .timesPerWeek(let target) = habit.schedule {
                 let start = day.startOfWeek(weekStart: app.weekStart)

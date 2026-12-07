@@ -122,5 +122,7 @@ struct InsightsTests {
         #expect(HealthMetric.steps.format(8214) == "8,214 steps")
         #expect(HealthMetric.sleepHours.format(7.46) == "7.5 h")
         #expect(HealthMetric.sleepHours.format(8) == "8 h")
+        #expect(HealthMetric.steps.formatProgress(5009, of: 8000) == "5,009 / 8,000 steps")
+        #expect(HealthMetric.sleepHours.formatProgress(6.6, of: 7) == "6.6 / 7 h")
     }
 }

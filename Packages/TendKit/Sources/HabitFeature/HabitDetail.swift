@@ -32,13 +32,14 @@ public final class HabitDetailModel {
     public private(set) var weeks: [WeekCount] = []
     /// True once a habit that was showing has been deleted (here or on another device).
     public private(set) var wasDeleted = false
-    public var month: LocalDay
+    /// First day of the calendar grid: six weeks ending with the current week.
+    public var gridStart: LocalDay
+    public static let gridWeeks = 6
 
     public init(app: AppModel, habitID: UUID) {
         self.app = app
         self.habitID = habitID
-        let today = app.today
-        self.month = LocalDay(year: today.year, month: today.month, day: 1)
+        self.gridStart = app.today.startOfWeek(weekStart: app.weekStart).adding(days: -7 * (Self.gridWeeks - 1))
     }
 
     public func load() async {
@@ -67,17 +68,12 @@ public final class HabitDetailModel {
         }
     }
 
-    public var canGoForward: Bool {
-        let today = app.today
-        return month < LocalDay(year: today.year, month: today.month, day: 1)
-    }
+    public var gridEnd: LocalDay { gridStart.adding(days: 7 * Self.gridWeeks - 1) }
 
-    public func moveMonth(by offset: Int) {
-        var year = month.year
-        var monthNumber = month.month + offset
-        while monthNumber > 12 { monthNumber -= 12; year += 1 }
-        while monthNumber < 1 { monthNumber += 12; year -= 1 }
-        month = LocalDay(year: year, month: monthNumber, day: 1)
+    public var canGoForward: Bool { gridEnd < app.today }
+
+    public func moveGrid(by pages: Int) {
+        gridStart = gridStart.adding(days: 7 * Self.gridWeeks * pages)
     }
 
     /// The most a week can count: 7, the weekday count, or the weekly target.
@@ -166,21 +162,28 @@ public struct HabitDetailView: View {
         return parts.joined(separator: ", ")
     }
 
+    private var rangeTitle: String {
+        let calendar = model.app.calendar
+        let start = model.gridStart.startDate(in: calendar).formatted(.dateTime.month(.abbreviated).day())
+        let end = model.gridEnd.startDate(in: calendar).formatted(.dateTime.month(.abbreviated).day())
+        return "\(start) – \(end)"
+    }
+
     private func calendarCard(_ habit: Habit) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(model.month.startDate(in: model.app.calendar).formatted(.dateTime.month(.wide).year()))
+                Text(rangeTitle)
                     .font(Typography.headline)
                     .foregroundStyle(Palette.ink)
                 Spacer()
-                Button("Previous month", systemImage: "chevron.left") { model.moveMonth(by: -1) }
+                Button("Earlier", systemImage: "chevron.left") { model.moveGrid(by: -1) }
                     .labelStyle(.iconOnly)
-                Button("Next month", systemImage: "chevron.right") { model.moveMonth(by: 1) }
+                Button("Later", systemImage: "chevron.right") { model.moveGrid(by: 1) }
                     .labelStyle(.iconOnly)
                     .disabled(!model.canGoForward)
             }
             .tint(Palette.ink)
-            MonthGrid(month: model.month, completed: model.completed, isDue: { habit.isDue(on: $0) }, today: model.app.today, color: habit.color, weekStart: model.app.weekStart)
+            CalendarGrid(start: model.gridStart, weeks: HabitDetailModel.gridWeeks, completed: model.completed, isDue: { habit.isDue(on: $0) }, today: model.app.today, color: habit.color, weekStart: model.app.weekStart)
         }
         .card()
     }
@@ -189,9 +192,14 @@ public struct HabitDetailView: View {
     private func chartCard(_ habit: Habit) -> some View {
         if case .health(let metric, let target) = habit.kind {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Last 14 days")
-                    .font(Typography.headline)
-                    .foregroundStyle(Palette.ink)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Last 14 days")
+                        .font(Typography.headline)
+                        .foregroundStyle(Palette.ink)
+                    Text("Dashed line: goal of \(metric.format(target))")
+                        .font(Typography.caption)
+                        .foregroundStyle(Palette.secondaryInk)
+                }
                 Chart {
                     ForEach(model.recentValues) { item in
                         BarMark(x: .value("Day", item.day.startDate(in: model.app.calendar), unit: .day), y: .value(metric.title, item.value))
@@ -200,12 +208,7 @@ public struct HabitDetailView: View {
                     }
                     RuleMark(y: .value("Goal", target))
                         .foregroundStyle(Palette.ink.opacity(0.6))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
-                        .annotation(position: .top, alignment: .leading) {
-                            Text("Goal \(metric.format(target))")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(Palette.secondaryInk)
-                        }
+                        .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
                 }
                 .chartXAxis {
                     AxisMarks(values: .stride(by: .day, count: 2)) { _ in
