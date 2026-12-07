@@ -15,6 +15,8 @@ jobs:
     name: Swift packages, app, StoreKit and UI tests
     runs-on: macos-15
     timeout-minutes: 75
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -59,6 +61,20 @@ jobs:
           mkdir -p "$RUNNER_TEMP/screenshots"
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Tend.xcresult" --output-path "$RUNNER_TEMP/attachments" || true
           ls -la "$RUNNER_TEMP/screenshots" || true
+
+      # The README screenshots come from this run. Publishing them to a side branch makes them
+      # reviewable with plain git; they are copied into docs/ by hand after checking.
+      - name: Publish screenshots to the screenshots branch
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          ls "$RUNNER_TEMP"/screenshots/*.png >/dev/null 2>&1 || exit 0
+          rm -rf "$RUNNER_TEMP/publish" && mkdir "$RUNNER_TEMP/publish"
+          cp "$RUNNER_TEMP"/screenshots/*.png "$RUNNER_TEMP/publish/"
+          cd "$RUNNER_TEMP/publish"
+          git init -q -b screenshots
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Screenshots from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" screenshots
 
       - uses: actions/upload-artifact@v4
         if: always()

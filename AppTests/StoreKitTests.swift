@@ -42,7 +42,7 @@ final class StoreKitTests: XCTestCase {
         _ = try await client.purchase(ProductID.yearly)
         let transaction = try XCTUnwrap(session.allTransactions().first)
         try session.refundTransaction(identifier: UInt(transaction.identifier))
-        let plan = await client.currentPlan()
+        let plan = await planSettles(on: .free)
         XCTAssertEqual(plan, .free)
     }
 
@@ -50,7 +50,7 @@ final class StoreKitTests: XCTestCase {
         _ = try await client.purchase(ProductID.monthly)
         let transaction = try XCTUnwrap(session.allTransactions().first)
         try session.expireSubscription(productIdentifier: transaction.productIdentifier)
-        let plan = await client.currentPlan()
+        let plan = await planSettles(on: .free)
         XCTAssertEqual(plan, .free)
     }
 
@@ -60,6 +60,17 @@ final class StoreKitTests: XCTestCase {
         XCTAssertEqual(outcome, .pending)
         let plan = await client.currentPlan()
         XCTAssertEqual(plan, .free)
+    }
+
+    /// The test session applies refunds and expiries asynchronously, as the App Store does.
+    private func planSettles(on expected: Plan, timeout: Duration = .seconds(5)) async -> Plan {
+        let deadline = ContinuousClock.now.advanced(by: timeout)
+        var plan = await client.currentPlan()
+        while plan != expected, ContinuousClock.now < deadline {
+            try? await Task.sleep(for: .milliseconds(100))
+            plan = await client.currentPlan()
+        }
+        return plan
     }
 
     func testUnknownProductsAreReported() async {
