@@ -56,6 +56,7 @@ jobs:
             -resultBundlePath "$RUNNER_TEMP/Tend.xcresult" -skipMacroValidation | xcbeautify
 
       - name: Record the README demo
+        if: github.event_name == 'workflow_dispatch'
         run: |
           xcrun simctl io "$SIM_UDID" recordVideo --codec h264 --force "$RUNNER_TEMP/screenshots/demo.mp4" &
           RECORDER=$!
@@ -66,13 +67,6 @@ jobs:
           kill -INT $RECORDER
           wait $RECORDER || true
           ls -la "$RUNNER_TEMP/screenshots/demo.mp4" || true
-
-      - name: Collect screenshots
-        if: always()
-        run: |
-          mkdir -p "$RUNNER_TEMP/screenshots"
-          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Tend.xcresult" --output-path "$RUNNER_TEMP/attachments" || true
-          ls -la "$RUNNER_TEMP/screenshots" || true
 
       # To refresh the README screenshots, run this workflow by hand ("Run workflow"). The images
       # and the demo video go to a `screenshots` branch; check them, then copy them into docs/.
@@ -88,15 +82,6 @@ jobs:
           git add .
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Screenshots from ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" screenshots
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: screenshots
-          path: |
-            ${{ runner.temp }}/screenshots
-            ${{ runner.temp }}/attachments
-          if-no-files-found: ignore
 
   database:
     name: Postgres schema and Row Level Security (pgTAP)
