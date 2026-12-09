@@ -18,7 +18,7 @@ Tend tracks daily habits. Some you tick off yourself; others, like steps, sleep,
 
 It runs in **demo mode with zero setup**: open the project, press Run, and the simulator shows ten weeks of sample habits and sample health data.
 
-> This is a public sample project by Mubariz Arshad, written to show how I build native iOS apps. It is not client work. All data in the demo is generated.
+> Designed and built by Mubariz Arshad. All data in the demo is generated.
 
 ## See it in action
 

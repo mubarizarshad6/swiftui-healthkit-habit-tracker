@@ -1,6 +1,6 @@
 # Tend privacy
 
-Tend is a sample app. This describes what the app in this repository does with data.
+This describes what the app in this repository does with data.
 
 - **Apple Health.** Tend reads daily totals (steps, exercise minutes, active energy, mindful minutes, sleep) only for the habits you link to Apple Health. It never writes to Apple Health. Health data is not sent to any server, including when sync is on: only whether a habit was done and the day's total are stored with the habit.
 - **On this iPhone.** Habits and check-ins are stored on the device with SwiftData, in an App Group shared with the Tend widget.
